@@ -17,24 +17,28 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,500;1,9..144,600&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            cream:   '#FFFDF9',
-            sand:    '#F5EDE1',
-            beige:   '#F1E9DD',
-            terra:   '#C8744F',
-            rust:    '#B25E3A',
-            ink:     '#2B2420',
-            muted:   '#7A6F65',
+            base:    '#0B0A0F',   // fond profond (pas de noir pur)
+            base2:   '#100E15',
+            ink:     '#F5F1EB',   // texte principal (clair)
+            muted:   '#A79F96',   // texte secondaire
+            faint:   '#6E675F',
+            terra:   '#D2764B',
+            rust:    '#E08A5B',
+            gold:    '#E8BE86',
+            violet:  '#9B7BFF',
+            line:    'rgba(255,255,255,0.09)',
           },
           fontFamily: {
             serif: ['Fraunces', 'Georgia', 'serif'],
-            sans:  ['Inter', 'system-ui', 'sans-serif'],
+            sans:  ['"Inter Tight"', 'Inter', 'system-ui', 'sans-serif'],
+            mono:  ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
           },
         },
       },
@@ -42,38 +46,123 @@
   </script>
   <style>
     html { scroll-behavior: smooth; }
-    body { background-color: #FFFDF9; }
-    .underline-terra::after {
-      content: ""; display: block; width: 56px; height: 3px;
-      background: #C8744F; border-radius: 2px; margin-top: 14px;
+    body {
+      background-color: #0B0A0F;
+      color: #F5F1EB;
+      position: relative;
     }
-    .underline-terra.center::after { margin-left: auto; margin-right: auto; }
-    .fade-in { opacity: 0; transform: translateY(16px); transition: all .6s ease; }
-    .fade-in.show { opacity: 1; transform: none; }
 
-    /* Mockups téléphone du hero */
-    .phone-img {
-      width: 100%; display: block;
-      border-radius: 26px;
-      border: 5px solid #1d1812;
-      box-shadow: 0 22px 45px -12px rgba(43,36,32,.35), 0 6px 14px rgba(43,36,32,.12);
-      background: #1d1812;
+    /* ── Aurora : halos de couleur animés ─────────────────── */
+    .aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(90px); opacity: .55; mix-blend-mode: screen;
+      will-change: transform;
     }
-    .phone { transition: transform .4s ease; }
-    .phone:hover { transform: translateY(-6px) rotate(0deg) !important; z-index: 30; }
+    .blob-1 { width: 46rem; height: 46rem; top: -18rem; right: -14rem;
+      background: radial-gradient(circle at 30% 30%, #D2764B, transparent 68%);
+      animation: drift1 22s ease-in-out infinite; }
+    .blob-2 { width: 40rem; height: 40rem; top: 24rem; left: -16rem;
+      background: radial-gradient(circle at 40% 40%, #9B7BFF, transparent 66%);
+      opacity: .40; animation: drift2 26s ease-in-out infinite; }
+    .blob-3 { width: 38rem; height: 38rem; bottom: -14rem; right: 8%;
+      background: radial-gradient(circle at 50% 50%, #E8BE86, transparent 64%);
+      opacity: .30; animation: drift3 30s ease-in-out infinite; }
+    @keyframes drift1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-6%, 8%) scale(1.08); } }
+    @keyframes drift2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(8%, -6%) scale(1.12); } }
+    @keyframes drift3 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-8%, -4%) scale(1.06); } }
+
+    /* voile grain pour la texture premium */
+    .grain::after {
+      content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .05;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    main, header { position: relative; z-index: 2; }
+
+    /* ── Sur-titre mono ───────────────────────────────────── */
+    .eyebrow {
+      font-family: '"JetBrains Mono"', ui-monospace, monospace;
+      font-size: 11px; letter-spacing: .28em; text-transform: uppercase;
+      color: #E8BE86; display: inline-flex; align-items: center; gap: 10px;
+    }
+    .eyebrow::before { content: ""; width: 26px; height: 1px;
+      background: linear-gradient(90deg, transparent, #E8BE86); display: inline-block; }
+    .eyebrow.center::before { display: none; }
+
+    /* dégradé de texte iridescent sur les mots clés */
+    .grad-text {
+      background: linear-gradient(100deg, #E8BE86 0%, #D2764B 40%, #9B7BFF 100%);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+
+    .rule::after { content: ""; display: block; width: 56px; height: 3px; border-radius: 2px;
+      background: linear-gradient(90deg, #E8BE86, #D2764B); margin-top: 18px; }
+    .rule.center::after { margin-left: auto; margin-right: auto; }
+
+    /* ── Verre dépoli ─────────────────────────────────────── */
+    .glass {
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.09);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .card-hover { transition: transform .3s cubic-bezier(.16,1,.3,1), border-color .3s ease, box-shadow .3s ease, background .3s ease; }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      border-color: rgba(226,138,91,.55);
+      background: rgba(255,255,255,0.07);
+      box-shadow: 0 24px 60px -28px rgba(210,118,75,.55);
+    }
+
+    /* ── CTA lumineux ─────────────────────────────────────── */
+    .btn-glow { position: relative;
+      background: linear-gradient(100deg, #E08A5B, #D2764B);
+      color: #17120E; box-shadow: 0 0 0 rgba(210,118,75,0);
+      transition: box-shadow .3s ease, transform .3s ease; }
+    .btn-glow:hover { box-shadow: 0 10px 40px -8px rgba(224,138,91,.65); transform: translateY(-2px); }
+
+    /* ── Apparition au scroll ─────────────────────────────── */
+    .fade-in { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
+    .fade-in.show { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in { opacity: 1; transform: none; transition: none; }
+      .phone, .blob { animation: none !important; }
+    }
+
+    /* ── Mockups téléphone ────────────────────────────────── */
+    .phone-img { width: 100%; display: block; border-radius: 30px;
+      border: 5px solid #05040A;
+      box-shadow: 0 40px 90px -30px rgba(0,0,0,.85), 0 0 60px -20px rgba(210,118,75,.4);
+      background: #05040A; }
+    .phone { transition: transform .5s cubic-bezier(.16,1,.3,1); }
+    .phone-float { animation: float 7s ease-in-out infinite; }
+    .phone-float.delay { animation-delay: -3.5s; }
+    @keyframes float { 0%,100% { transform: var(--t) translateY(0); } 50% { transform: var(--t) translateY(-14px); } }
+    .phone:hover { transform: var(--t) translateY(-10px) !important; z-index: 30; }
+
+    .icn { width: 22px; height: 22px; }
+    ::selection { background: rgba(210,118,75,.35); color: #fff; }
   </style>
 </head>
 
-<body class="font-sans text-ink antialiased">
+<body class="font-sans antialiased grain">
+
+  <!-- ── Aurora background ───────────────────────────────── -->
+  <div class="aurora" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
 
   <!-- ── Nav ─────────────────────────────────────────────── -->
-  <header class="sticky top-0 z-40 backdrop-blur bg-cream/80 border-b border-beige">
-    <nav class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-base/70 border-b border-line">
+    <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
       <a href="#top" class="flex items-center gap-2.5">
-        <img src="./logo.svg" alt="Logo Vestia" class="w-8 h-8 rounded-lg" />
-        <span class="font-serif text-xl font-600 tracking-tight">Vestia <span class="text-muted font-400">(beta)</span></span>
+        <img src="./logo.svg" alt="Logo Vestia" class="w-8 h-8 rounded-lg ring-1 ring-white/10" />
+        <span class="font-serif text-xl font-600 tracking-tight">Vestia <span class="text-muted font-400 italic">beta</span></span>
       </a>
-      <div class="hidden sm:flex items-center gap-7 text-sm font-500 text-muted">
+      <div class="hidden sm:flex items-center gap-8 text-sm font-500 text-muted">
         <a href="#features" class="hover:text-ink transition" data-i18n="nav.features">Fonctionnalités</a>
         <a href="#install" class="hover:text-ink transition" data-i18n="nav.install">Installation</a>
         <a href="#releases" class="hover:text-ink transition" data-i18n="nav.releases">Releases</a>
@@ -81,126 +170,156 @@
       </div>
       <div class="flex items-center gap-2">
         <button id="lang-toggle" type="button" aria-label="Switch to English"
-                class="text-sm font-600 text-muted hover:text-ink border border-beige hover:border-terra transition px-3 py-2 rounded-full">
+                class="text-sm font-600 text-muted hover:text-ink border border-line hover:border-terra/60 transition px-3 py-2 rounded-full">
           EN
         </button>
-        <a href="#feedback" class="text-sm font-600 text-white bg-rust hover:bg-terra transition px-4 py-2 rounded-full" data-i18n="nav.reportBug">
+        <a href="#feedback" class="text-sm font-600 btn-glow transition px-4 py-2 rounded-full" data-i18n="nav.reportBug">
           Signaler un bug
         </a>
       </div>
     </nav>
   </header>
 
+  <main>
+
   <!-- ── Hero ────────────────────────────────────────────── -->
   <section id="top" class="relative overflow-hidden">
-    <div class="absolute inset-0 bg-gradient-to-b from-sand to-cream"></div>
-    <!-- halo décoratif -->
-    <div class="absolute -top-24 -right-24 w-96 h-96 bg-terra/10 rounded-full blur-3xl pointer-events-none"></div>
-
-    <div class="relative max-w-6xl mx-auto px-6 pt-16 pb-20 lg:pt-24 lg:pb-28
-                grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+    <div class="relative max-w-6xl mx-auto px-6 pt-20 pb-24 lg:pt-28 lg:pb-32
+                grid lg:grid-cols-[1.05fr_1fr] gap-16 lg:gap-10 items-center">
 
       <!-- Colonne texte -->
       <div class="text-center lg:text-left">
-        <span class="inline-block text-xs font-600 tracking-widest uppercase text-rust bg-terra/10 px-3 py-1 rounded-full mb-6" data-i18n="hero.badge">
-          Programme beta
-        </span>
-        <h1 class="font-serif text-5xl sm:text-6xl font-600 leading-[1.05] tracking-tight" data-i18n="hero.title">
-          Votre styliste personnel,<br />toujours avec vous.
+        <span class="eyebrow mb-7" data-i18n="hero.badge">Programme beta</span>
+        <h1 class="font-serif font-600 leading-[0.98] tracking-tight"
+            style="font-size:clamp(3rem,8vw,5.75rem)" data-i18n="hero.title">
+          Votre styliste personnel, <span class="grad-text italic">toujours</span> avec vous.
         </h1>
-        <p class="mt-6 text-lg text-muted max-w-xl mx-auto lg:mx-0" data-i18n="hero.subtitle">
+        <p class="mt-8 text-lg text-muted max-w-xl mx-auto lg:mx-0 leading-relaxed" data-i18n="hero.subtitle">
           Vestia gère votre garde-robe et compose des tenues sur mesure grâce à l'IA — adaptées à l'occasion, à la météo et à votre style.
         </p>
-        <div class="mt-9 flex flex-wrap items-center justify-center lg:justify-start gap-3">
-          <a href="#features" class="font-600 text-white bg-rust hover:bg-terra transition px-6 py-3 rounded-full" data-i18n="hero.cta1">
+        <div class="mt-10 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+          <a href="#features" class="inline-flex items-center gap-2 font-600 btn-glow px-7 py-3.5 rounded-full" data-i18n="hero.cta1">
             Découvrir l'app
           </a>
-          <a href="#feedback" class="font-600 text-ink bg-white border border-beige hover:border-terra transition px-6 py-3 rounded-full" data-i18n="hero.cta2">
+          <a href="#install" class="inline-flex items-center gap-2 font-600 text-ink glass hover:border-terra/60 transition px-7 py-3.5 rounded-full" data-i18n="hero.cta2">
             Donner mon avis
           </a>
         </div>
-        <p class="mt-5 text-xs text-muted" data-i18n="hero.note">Merci de tester Vestia 🙏 Vos retours façonnent l'application.</p>
+        <p class="mt-7 text-xs text-muted" data-i18n="hero.note">Merci de tester Vestia 🙏 Vos retours façonnent l'application.</p>
       </div>
 
       <!-- Colonne téléphones -->
-      <div class="relative h-[440px] sm:h-[540px] lg:h-[560px] flex items-center justify-center select-none">
-        <!-- Téléphone gauche (accueil) -->
-        <div class="phone absolute z-10 w-[150px] sm:w-[185px] -translate-x-[58%] sm:-translate-x-[62%] -rotate-6 -mb-6">
-          <img src="./screenshots/app-welcome.jpg" alt="Écran d'accueil de Vestia" class="phone-img" loading="lazy" />
+      <div class="relative h-[440px] sm:h-[540px] lg:h-[580px] flex items-center justify-center select-none">
+        <div class="phone phone-float absolute z-10 w-[150px] sm:w-[188px]" style="--t: translateX(-62%) rotate(-8deg); transform: var(--t);">
+          <img src="./screenshots/app-welcome.jpg" alt="Écran d'accueil de Vestia" class="phone-img" width="188" height="406" loading="lazy" />
         </div>
-        <!-- Téléphone droit (garde-robe) -->
-        <div class="phone absolute z-10 w-[150px] sm:w-[185px] translate-x-[58%] sm:translate-x-[62%] rotate-6 mt-10">
-          <img src="./screenshots/app-wardrobe.jpg" alt="Garde-robe dans Vestia" class="phone-img" loading="lazy" />
+        <div class="phone phone-float delay absolute z-10 w-[150px] sm:w-[188px]" style="--t: translateX(62%) rotate(8deg); transform: var(--t);">
+          <img src="./screenshots/app-wardrobe.jpg" alt="Garde-robe dans Vestia" class="phone-img" width="188" height="406" loading="lazy" />
         </div>
-        <!-- Téléphone central (tenue générée) -->
-        <div class="phone relative z-20 w-[185px] sm:w-[225px]">
-          <img src="./screenshots/app-outfit.jpg" alt="Tenue générée par Vestia" class="phone-img" />
+        <div class="phone relative z-20 w-[192px] sm:w-[232px]" style="--t: translateY(0);">
+          <img src="./screenshots/app-outfit.jpg" alt="Tenue générée par Vestia" class="phone-img" width="232" height="502" />
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ── Features ────────────────────────────────────────── -->
-  <section id="features" class="max-w-5xl mx-auto px-6 py-20">
+  <!-- ── Features (Bento) ────────────────────────────────── -->
+  <section id="features" class="max-w-6xl mx-auto px-6 py-20 lg:py-28">
     <div class="mb-12">
-      <h2 class="font-serif text-3xl sm:text-4xl font-600 underline-terra" data-i18n="features.title">Ce que fait Vestia</h2>
+      <span class="eyebrow mb-4" data-i18n="features.kicker">L'app en un coup d'œil</span>
+      <h2 class="font-serif text-4xl sm:text-5xl font-600 rule" data-i18n="features.title">Ce que fait Vestia</h2>
     </div>
 
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <!-- card -->
-      <div class="fade-in bg-white rounded-2xl border border-beige p-6 hover:shadow-lg hover:shadow-terra/5 transition">
-        <div class="w-11 h-11 rounded-xl bg-terra/10 flex items-center justify-center text-2xl mb-4">📸</div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:auto-rows-fr">
+
+      <!-- Star tile : Génération de tenues -->
+      <div class="fade-in card-hover glass sm:col-span-2 relative overflow-hidden rounded-3xl p-7 sm:p-8 flex flex-col justify-between min-h-[220px]">
+        <div class="absolute -bottom-20 -right-12 w-64 h-64 rounded-full blur-3xl pointer-events-none" style="background:radial-gradient(circle,#D2764B55,transparent 70%)"></div>
+        <div class="absolute -top-16 -left-10 w-48 h-48 rounded-full blur-3xl pointer-events-none" style="background:radial-gradient(circle,#9B7BFF33,transparent 70%)"></div>
+        <div class="relative">
+          <div class="w-12 h-12 rounded-2xl bg-white/5 ring-1 ring-white/10 text-gold flex items-center justify-center mb-5">
+            <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M8 5h8M5 12l1.2 3.2L9 16l-2.8 1.2L5 20l-1.2-2.8L1 16l2.8-.8L5 12Z"/><path d="M18 8l.9 2.4L21 11l-2.1.9L18 14l-.9-2.1L15 11l2.1-.6L18 8Z"/></svg>
+          </div>
+          <h3 class="font-serif text-2xl font-600 mb-2" data-i18n="feature2.title">Génération de tenues</h3>
+          <p class="text-muted leading-relaxed max-w-md" data-i18n="feature2.desc">L'IA compose une tenue complète et harmonieuse à partir de votre garde-robe, en suivant de vraies règles de style.</p>
+        </div>
+      </div>
+
+      <!-- Ajout intelligent -->
+      <div class="fade-in card-hover glass rounded-3xl p-7 flex flex-col">
+        <div class="w-11 h-11 rounded-2xl bg-white/5 ring-1 ring-white/10 text-terra flex items-center justify-center mb-5">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+        </div>
         <h3 class="font-serif text-lg font-600 mb-2" data-i18n="feature1.title">Ajout intelligent</h3>
         <p class="text-sm text-muted leading-relaxed" data-i18n="feature1.desc">Photographiez un vêtement : l'IA reconnaît la catégorie et les couleurs, et le détoure automatiquement sur fond blanc.</p>
       </div>
 
-      <div class="fade-in bg-white rounded-2xl border border-beige p-6 hover:shadow-lg hover:shadow-terra/5 transition">
-        <div class="w-11 h-11 rounded-xl bg-terra/10 flex items-center justify-center text-2xl mb-4">👗</div>
-        <h3 class="font-serif text-lg font-600 mb-2" data-i18n="feature2.title">Génération de tenues</h3>
-        <p class="text-sm text-muted leading-relaxed" data-i18n="feature2.desc">L'IA compose une tenue complète et harmonieuse à partir de votre garde-robe, en suivant de vraies règles de style.</p>
-      </div>
-
-      <div class="fade-in bg-white rounded-2xl border border-beige p-6 hover:shadow-lg hover:shadow-terra/5 transition">
-        <div class="w-11 h-11 rounded-xl bg-terra/10 flex items-center justify-center text-2xl mb-4">🌦️</div>
+      <!-- Météo -->
+      <div class="fade-in card-hover glass rounded-3xl p-7 flex flex-col">
+        <div class="w-11 h-11 rounded-2xl bg-white/5 ring-1 ring-white/10 text-terra flex items-center justify-center mb-5">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.95 12.65A4 4 0 1 0 10 8.5"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>
+        </div>
         <h3 class="font-serif text-lg font-600 mb-2" data-i18n="feature3.title">Adaptée à la météo</h3>
         <p class="text-sm text-muted leading-relaxed" data-i18n="feature3.desc">Indiquez le lieu, la date et l'heure : la tenue s'adapte à la température et au risque de pluie.</p>
       </div>
 
-      <div class="fade-in bg-white rounded-2xl border border-beige p-6 hover:shadow-lg hover:shadow-terra/5 transition">
-        <div class="w-11 h-11 rounded-xl bg-terra/10 flex items-center justify-center text-2xl mb-4">🎯</div>
+      <!-- Occasion -->
+      <div class="fade-in card-hover glass rounded-3xl p-7 flex flex-col">
+        <div class="w-11 h-11 rounded-2xl bg-white/5 ring-1 ring-white/10 text-terra flex items-center justify-center mb-5">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+        </div>
         <h3 class="font-serif text-lg font-600 mb-2" data-i18n="feature4.title">Selon l'occasion</h3>
         <p class="text-sm text-muted leading-relaxed" data-i18n="feature4.desc">Bureau, weekend, soirée, sport… Choisissez le contexte et la tenue ajuste son niveau de formalité.</p>
       </div>
 
-      <div class="fade-in bg-white rounded-2xl border border-beige p-6 hover:shadow-lg hover:shadow-terra/5 transition">
-        <div class="w-11 h-11 rounded-xl bg-terra/10 flex items-center justify-center text-2xl mb-4">🖼️</div>
+      <!-- Aperçu visuel -->
+      <div class="fade-in card-hover glass rounded-3xl p-7 flex flex-col">
+        <div class="w-11 h-11 rounded-2xl bg-white/5 ring-1 ring-white/10 text-terra flex items-center justify-center mb-5">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2.5"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+        </div>
         <h3 class="font-serif text-lg font-600 mb-2" data-i18n="feature5.title">Aperçu visuel</h3>
         <p class="text-sm text-muted leading-relaxed" data-i18n="feature5.desc">Visualisez chaque tenue en flat-lay et portée par un mannequin correspondant à votre profil.</p>
       </div>
 
-      <div class="fade-in bg-white rounded-2xl border border-beige p-6 hover:shadow-lg hover:shadow-terra/5 transition">
-        <div class="w-11 h-11 rounded-xl bg-terra/10 flex items-center justify-center text-2xl mb-4">🧥</div>
+      <!-- Garde-robe -->
+      <div class="fade-in card-hover glass rounded-3xl p-7 flex flex-col">
+        <div class="w-11 h-11 rounded-2xl bg-white/5 ring-1 ring-white/10 text-terra flex items-center justify-center mb-5">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23Z"/></svg>
+        </div>
         <h3 class="font-serif text-lg font-600 mb-2" data-i18n="feature6.title">Garde-robe organisée</h3>
         <p class="text-sm text-muted leading-relaxed" data-i18n="feature6.desc">Retrouvez toutes vos pièces, filtrez par type et saison, et suivez vos statistiques de collection.</p>
       </div>
+
+      <!-- CTA tile -->
+      <a href="#install" class="fade-in card-hover sm:col-span-2 group relative overflow-hidden rounded-3xl p-7 sm:p-8 flex items-center justify-between gap-6 min-h-[132px]"
+         style="background:linear-gradient(110deg,#D2764B,#B85A34 55%,#7B4C8F);">
+        <div class="absolute -top-12 -right-8 w-52 h-52 rounded-full blur-3xl pointer-events-none" style="background:radial-gradient(circle,#E8BE8688,transparent 70%)"></div>
+        <div class="relative">
+          <h3 class="font-serif text-2xl font-600 mb-1.5 text-white" data-i18n="bento.title">Prêt à essayer&nbsp;?</h3>
+          <p class="text-sm text-white/80 leading-relaxed max-w-sm" data-i18n="bento.desc">Installe Vestia en ~5 minutes via Expo Go et compose ta première tenue.</p>
+        </div>
+        <span class="relative shrink-0 w-12 h-12 rounded-full bg-white/20 ring-1 ring-white/40 text-white flex items-center justify-center group-hover:translate-x-1 transition">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </span>
+      </a>
     </div>
   </section>
 
   <!-- ── Installation ────────────────────────────────────── -->
-  <section id="install" class="bg-sand/60 border-y border-beige">
-    <div class="max-w-3xl mx-auto px-6 py-20">
+  <section id="install" class="border-y border-line" style="background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.045));">
+    <div class="max-w-3xl mx-auto px-6 py-20 lg:py-28">
       <div class="mb-4">
-        <h2 class="font-serif text-3xl sm:text-4xl font-600 underline-terra" data-i18n="install.title">Installer Vestia</h2>
+        <span class="eyebrow mb-4" data-i18n="install.kicker">5 minutes, une seule fois</span>
+        <h2 class="font-serif text-4xl sm:text-5xl font-600 rule" data-i18n="install.title">Installer Vestia</h2>
       </div>
-      <p class="text-muted mb-12 max-w-xl" data-i18n="install.intro">
+      <p class="text-muted mt-8 mb-12 max-w-xl leading-relaxed" data-i18n="install.intro">
         Vestia se teste via <strong class="text-ink font-600">Expo Go</strong>, une app gratuite. Compte ~5 minutes, une seule fois. Suis les étapes :
       </p>
 
       <ol class="space-y-4">
-
         <!-- Étape 1 -->
-        <li class="fade-in bg-white rounded-2xl border border-beige p-6 flex gap-5">
-          <span class="shrink-0 w-9 h-9 rounded-full bg-rust text-white font-600 flex items-center justify-center">1</span>
+        <li class="fade-in card-hover glass rounded-2xl p-6 flex gap-5">
+          <span class="shrink-0 w-9 h-9 rounded-full btn-glow font-mono text-sm flex items-center justify-center">1</span>
           <div class="flex-1">
             <h3 class="font-serif text-lg font-600 mb-1.5" data-i18n="step1.title">Installe l'app Expo Go</h3>
             <p class="text-sm text-muted leading-relaxed mb-4" data-i18n="step1.desc">
@@ -208,20 +327,15 @@
             </p>
             <div class="flex flex-wrap gap-3">
               <a href="https://apps.apple.com/app/expo-go/id982107779" target="_blank" rel="noopener"
-                 class="inline-flex items-center gap-2 text-sm font-600 bg-ink text-white px-4 py-2 rounded-xl hover:bg-ink/90 transition">
-                 App Store (iPhone)
-              </a>
+                 class="inline-flex items-center gap-2 text-sm font-600 bg-white/10 ring-1 ring-white/15 text-ink px-4 py-2 rounded-xl hover:bg-white/15 transition">App Store (iPhone)</a>
               <a href="https://play.google.com/store/apps/details?id=host.exp.exponent" target="_blank" rel="noopener"
-                 class="inline-flex items-center gap-2 text-sm font-600 bg-ink text-white px-4 py-2 rounded-xl hover:bg-ink/90 transition">
-                 Google Play (Android)
-              </a>
+                 class="inline-flex items-center gap-2 text-sm font-600 bg-white/10 ring-1 ring-white/15 text-ink px-4 py-2 rounded-xl hover:bg-white/15 transition">Google Play (Android)</a>
             </div>
           </div>
         </li>
-
         <!-- Étape 2 -->
-        <li class="fade-in bg-white rounded-2xl border border-beige p-6 flex gap-5">
-          <span class="shrink-0 w-9 h-9 rounded-full bg-rust text-white font-600 flex items-center justify-center">2</span>
+        <li class="fade-in card-hover glass rounded-2xl p-6 flex gap-5">
+          <span class="shrink-0 w-9 h-9 rounded-full btn-glow font-mono text-sm flex items-center justify-center">2</span>
           <div class="flex-1">
             <h3 class="font-serif text-lg font-600 mb-1.5" data-i18n="step2.title">Crée un compte Expo</h3>
             <p class="text-sm text-muted leading-relaxed" data-i18n="step2.desc">
@@ -229,10 +343,9 @@
             </p>
           </div>
         </li>
-
         <!-- Étape 3 -->
-        <li class="fade-in bg-white rounded-2xl border border-beige p-6 flex gap-5">
-          <span class="shrink-0 w-9 h-9 rounded-full bg-rust text-white font-600 flex items-center justify-center">3</span>
+        <li class="fade-in card-hover glass rounded-2xl p-6 flex gap-5">
+          <span class="shrink-0 w-9 h-9 rounded-full btn-glow font-mono text-sm flex items-center justify-center">3</span>
           <div class="flex-1">
             <h3 class="font-serif text-lg font-600 mb-1.5" data-i18n="step3.title">Envoie-moi ton e-mail Expo</h3>
             <p class="text-sm text-muted leading-relaxed" data-i18n="step3.desc">
@@ -240,10 +353,9 @@
             </p>
           </div>
         </li>
-
         <!-- Étape 4 -->
-        <li class="fade-in bg-white rounded-2xl border border-beige p-6 flex gap-5">
-          <span class="shrink-0 w-9 h-9 rounded-full bg-rust text-white font-600 flex items-center justify-center">4</span>
+        <li class="fade-in card-hover glass rounded-2xl p-6 flex gap-5">
+          <span class="shrink-0 w-9 h-9 rounded-full btn-glow font-mono text-sm flex items-center justify-center">4</span>
           <div class="flex-1">
             <h3 class="font-serif text-lg font-600 mb-1.5" data-i18n="step4.title">Accepte l'invitation</h3>
             <p class="text-sm text-muted leading-relaxed" data-i18n="step4.desc">
@@ -251,10 +363,9 @@
             </p>
           </div>
         </li>
-
         <!-- Étape 5 -->
-        <li class="fade-in bg-white rounded-2xl border border-beige p-6 flex gap-5">
-          <span class="shrink-0 w-9 h-9 rounded-full bg-rust text-white font-600 flex items-center justify-center">5</span>
+        <li class="fade-in card-hover glass rounded-2xl p-6 flex gap-5">
+          <span class="shrink-0 w-9 h-9 rounded-full btn-glow font-mono text-sm flex items-center justify-center">5</span>
           <div class="flex-1">
             <h3 class="font-serif text-lg font-600 mb-1.5" data-i18n="step5.title">Lance Vestia 🎉</h3>
             <p class="text-sm text-muted leading-relaxed" data-i18n="step5.desc">
@@ -265,9 +376,11 @@
       </ol>
 
       <!-- Note -->
-      <div class="mt-8 flex items-start gap-3 bg-terra/10 border border-terra/20 rounded-2xl p-5">
-        <span class="text-xl leading-none">💡</span>
-        <p class="text-sm text-ink/80 leading-relaxed" data-i18n="install.note">
+      <div class="mt-8 flex items-start gap-3.5 rounded-2xl p-5" style="background:rgba(210,118,75,.12);border:1px solid rgba(210,118,75,.3);">
+        <span class="shrink-0 text-gold mt-0.5">
+          <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+        </span>
+        <p class="text-sm text-ink/90 leading-relaxed" data-i18n="install.note">
           <strong class="font-600">À l'ouverture de l'app</strong>, l'écran de connexion n'est pas encore actif : tu peux entrer <strong class="font-600">n'importe quel e-mail et mot de passe</strong> pour entrer. Bon test !
         </p>
       </div>
@@ -275,24 +388,25 @@
   </section>
 
   <!-- ── Releases ────────────────────────────────────────── -->
-  <section id="releases" class="bg-cream">
-    <div class="max-w-3xl mx-auto px-6 py-20">
+  <section id="releases">
+    <div class="max-w-3xl mx-auto px-6 py-20 lg:py-28">
       <div class="mb-12">
-        <h2 class="font-serif text-3xl sm:text-4xl font-600 underline-terra" data-i18n="releases.title">Notes de version</h2>
-        <p class="mt-4 text-muted text-sm" data-i18n="releases.subtitle">L'historique des dernières mises à jour livrées en beta.</p>
+        <span class="eyebrow mb-4" data-i18n="releases.kicker">Journal de bord</span>
+        <h2 class="font-serif text-4xl sm:text-5xl font-600 rule" data-i18n="releases.title">Notes de version</h2>
+        <p class="mt-6 text-muted text-sm" data-i18n="releases.subtitle">L'historique des dernières mises à jour livrées en beta.</p>
       </div>
 
-      <ol class="relative border-l-2 border-beige ml-3 space-y-10">
+      <ol class="relative border-l border-line ml-3 space-y-10">
 
         <!-- RELEASE TEMPLATE — copiez ce bloc pour chaque nouvelle version.
              Garder le DÉTAIL des 5 dernières versions seulement (supprimer la plus ancienne).
              NB : les notes de version restent en français (le sélecteur FR/EN ne les traduit pas). -->
         <li class="relative pl-8">
-          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-rust ring-4 ring-sand"></span>
+          <span class="absolute -left-[7px] top-1.5 w-3.5 h-3.5 rounded-full bg-terra ring-4 ring-base" style="box-shadow:0 0 16px 2px rgba(210,118,75,.7)"></span>
           <div class="flex items-baseline gap-3 flex-wrap">
             <h3 class="font-serif text-xl font-600">v0.0.46</h3>
-            <span class="text-xs font-600 text-rust bg-terra/10 px-2 py-0.5 rounded-full" data-i18n="releases.latest">Dernière version</span>
-            <time class="text-xs font-500 text-ink/70 bg-beige px-2.5 py-0.5 rounded-full">06 juillet 2026</time>
+            <span class="text-xs font-600 text-gold" style="background:rgba(232,190,134,.12);padding:2px 8px;border-radius:999px" data-i18n="releases.latest">Dernière version</span>
+            <time class="font-mono text-xs text-muted bg-white/5 px-2.5 py-0.5 rounded-full">06 juillet 2026</time>
           </div>
           <ul class="mt-3 space-y-1.5 text-sm text-muted list-disc list-inside marker:text-terra">
             <li>Choix du type de vêtement plus clair : on navigue par étapes (Vêtement / Chaussure / Accessoire, puis catégorie) au lieu d'une longue liste.</li>
@@ -302,10 +416,10 @@
         </li>
 
         <li class="relative pl-8">
-          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-terra/40 ring-4 ring-sand"></span>
+          <span class="absolute -left-[7px] top-1.5 w-3.5 h-3.5 rounded-full bg-terra/40 ring-4 ring-base"></span>
           <div class="flex items-baseline gap-3 flex-wrap">
             <h3 class="font-serif text-xl font-600">v0.0.45</h3>
-            <time class="text-xs font-500 text-ink/70 bg-beige px-2.5 py-0.5 rounded-full">02 juillet 2026</time>
+            <time class="font-mono text-xs text-muted bg-white/5 px-2.5 py-0.5 rounded-full">02 juillet 2026</time>
           </div>
           <ul class="mt-3 space-y-1.5 text-sm text-muted list-disc list-inside marker:text-terra">
             <li>Prends une photo avec plusieurs vêtements : l'app les repère et les sépare automatiquement, sans bouton dédié.</li>
@@ -314,21 +428,21 @@
         </li>
 
         <li class="relative pl-8">
-          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-terra/40 ring-4 ring-sand"></span>
+          <span class="absolute -left-[7px] top-1.5 w-3.5 h-3.5 rounded-full bg-terra/40 ring-4 ring-base"></span>
           <div class="flex items-baseline gap-3 flex-wrap">
             <h3 class="font-serif text-xl font-600">v0.0.44</h3>
-            <time class="text-xs font-500 text-ink/70 bg-beige px-2.5 py-0.5 rounded-full">01 juillet 2026</time>
+            <time class="font-mono text-xs text-muted bg-white/5 px-2.5 py-0.5 rounded-full">01 juillet 2026</time>
           </div>
           <ul class="mt-3 space-y-1.5 text-sm text-muted list-disc list-inside marker:text-terra">
             <li>Rajoute plusieurs vêtements en même temps.</li>
           </ul>
         </li>
 
-             <li class="relative pl-8">
-          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-terra/40 ring-4 ring-sand"></span>
+        <li class="relative pl-8">
+          <span class="absolute -left-[7px] top-1.5 w-3.5 h-3.5 rounded-full bg-terra/40 ring-4 ring-base"></span>
           <div class="flex items-baseline gap-3 flex-wrap">
             <h3 class="font-serif text-xl font-600">v0.0.43</h3>
-            <time class="text-xs font-500 text-ink/70 bg-beige px-2.5 py-0.5 rounded-full">26 juin 2026</time>
+            <time class="font-mono text-xs text-muted bg-white/5 px-2.5 py-0.5 rounded-full">26 juin 2026</time>
           </div>
           <ul class="mt-3 space-y-1.5 text-sm text-muted list-disc list-inside marker:text-terra">
             <li>Nouvel écran « Mon avatar » : décris ta silhouette, ta taille, tes cheveux et ta carnation pour que les tenues soient présentées sur une personne qui te ressemble.</li>
@@ -337,10 +451,10 @@
         </li>
 
         <li class="relative pl-8">
-          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-terra/40 ring-4 ring-sand"></span>
+          <span class="absolute -left-[7px] top-1.5 w-3.5 h-3.5 rounded-full bg-terra/40 ring-4 ring-base"></span>
           <div class="flex items-baseline gap-3 flex-wrap">
             <h3 class="font-serif text-xl font-600">v0.0.42</h3>
-            <time class="text-xs font-500 text-ink/70 bg-beige px-2.5 py-0.5 rounded-full">25 juin 2026</time>
+            <time class="font-mono text-xs text-muted bg-white/5 px-2.5 py-0.5 rounded-full">25 juin 2026</time>
           </div>
           <ul class="mt-3 space-y-1.5 text-sm text-muted list-disc list-inside marker:text-terra">
             <li>Menu profil affiné : bouton de déconnexion plus visible et sections réorganisées pour s'y retrouver plus vite.</li>
@@ -353,44 +467,55 @@
   </section>
 
   <!-- ── Feedback ────────────────────────────────────────── -->
-  <section id="feedback" class="max-w-3xl mx-auto px-6 py-20 text-center">
-    <h2 class="font-serif text-3xl sm:text-4xl font-600 underline-terra center" data-i18n="feedback.title">Un bug ? Une idée ?</h2>
-    <p class="mt-5 text-muted max-w-lg mx-auto" data-i18n="feedback.subtitle">
-      Vos retours sont précieux. Signalez un bug, suggérez une amélioration ou partagez simplement votre ressenti — tout est utile pour faire grandir Vestia.
-    </p>
+  <section id="feedback" class="relative overflow-hidden border-t border-line">
+    <div class="relative max-w-3xl mx-auto px-6 py-20 lg:py-28 text-center">
+      <span class="eyebrow center mb-4" data-i18n="feedback.kicker">Ton avis compte</span>
+      <h2 class="font-serif text-4xl sm:text-5xl font-600 rule center" data-i18n="feedback.title">Un bug ? Une idée ?</h2>
+      <p class="mt-7 text-muted max-w-lg mx-auto leading-relaxed" data-i18n="feedback.subtitle">
+        Vos retours sont précieux. Signalez un bug, suggérez une amélioration ou partagez simplement votre ressenti — tout est utile pour faire grandir Vestia.
+      </p>
 
-    <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
-      <a href="https://docs.google.com/forms/d/e/1FAIpQLSfpZ6ispZ8LZU1iWzg6uA8gKXfz5fxCFb7SOxSSzzkfGBqk6w/viewform?usp=header" target="_blank" rel="noopener"
-         class="font-600 text-white bg-rust hover:bg-terra transition px-7 py-3.5 rounded-full text-lg" data-i18n="feedback.cta">
-        Ouvrir le formulaire de retour
-      </a>
-    </div>
-    <p class="mt-5 text-xs text-muted" data-i18n="feedback.note">Le formulaire s'ouvre dans un nouvel onglet. Aucune réponse n'est obligatoire.</p>
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSfpZ6ispZ8LZU1iWzg6uA8gKXfz5fxCFb7SOxSSzzkfGBqk6w/viewform?usp=header" target="_blank" rel="noopener"
+           class="inline-flex items-center gap-2.5 font-600 btn-glow px-8 py-4 rounded-full text-lg" data-i18n="feedback.cta">
+          Ouvrir le formulaire de retour
+        </a>
+      </div>
+      <p class="mt-5 text-xs text-muted" data-i18n="feedback.note">Le formulaire s'ouvre dans un nouvel onglet. Aucune réponse n'est obligatoire.</p>
 
-    <div class="mt-12 grid sm:grid-cols-3 gap-4 text-left">
-      <div class="bg-white rounded-xl border border-beige p-5">
-        <div class="text-xl mb-2">🐞</div>
-        <h3 class="font-600 text-sm mb-1" data-i18n="fb1.title">Décrivez le bug</h3>
-        <p class="text-xs text-muted leading-relaxed" data-i18n="fb1.desc">Que faisiez-vous ? Qu'attendiez-vous ? Que s'est-il passé ?</p>
-      </div>
-      <div class="bg-white rounded-xl border border-beige p-5">
-        <div class="text-xl mb-2">📱</div>
-        <h3 class="font-600 text-sm mb-1" data-i18n="fb2.title">Votre appareil</h3>
-        <p class="text-xs text-muted leading-relaxed" data-i18n="fb2.desc">Modèle de téléphone et version de l'app (visible dans « À propos »).</p>
-      </div>
-      <div class="bg-white rounded-xl border border-beige p-5">
-        <div class="text-xl mb-2">📷</div>
-        <h3 class="font-600 text-sm mb-1" data-i18n="fb3.title">Une capture</h3>
-        <p class="text-xs text-muted leading-relaxed" data-i18n="fb3.desc">Si possible, joignez une capture d'écran — ça aide beaucoup !</p>
+      <div class="mt-12 grid sm:grid-cols-3 gap-4 text-left">
+        <div class="glass rounded-2xl p-5">
+          <div class="w-10 h-10 rounded-xl bg-white/5 ring-1 ring-white/10 text-terra flex items-center justify-center mb-3">
+            <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m8 2 1.9 1.9M14.1 3.9 16 2"/><path d="M9 7.1V6a3 3 0 1 1 6 0v1.1"/><path d="M12 20a6 6 0 0 1-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3a6 6 0 0 1-6 6Z"/><path d="M12 11v9"/><path d="M6 13H2M22 13h-4M6.5 9A3.5 3.5 0 0 1 3 5.5M17.5 9A3.5 3.5 0 0 0 21 5.5M6.5 17A3.5 3.5 0 0 0 3 20.5M17.5 17a3.5 3.5 0 0 1 3.5 3.5"/></svg>
+          </div>
+          <h3 class="font-serif font-600 text-base mb-1" data-i18n="fb1.title">Décrivez le bug</h3>
+          <p class="text-xs text-muted leading-relaxed" data-i18n="fb1.desc">Que faisiez-vous ? Qu'attendiez-vous ? Que s'est-il passé ?</p>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <div class="w-10 h-10 rounded-xl bg-white/5 ring-1 ring-white/10 text-terra flex items-center justify-center mb-3">
+            <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2.5"/><path d="M12 18h.01"/></svg>
+          </div>
+          <h3 class="font-serif font-600 text-base mb-1" data-i18n="fb2.title">Votre appareil</h3>
+          <p class="text-xs text-muted leading-relaxed" data-i18n="fb2.desc">Modèle de téléphone et version de l'app (visible dans « À propos »).</p>
+        </div>
+        <div class="glass rounded-2xl p-5">
+          <div class="w-10 h-10 rounded-xl bg-white/5 ring-1 ring-white/10 text-terra flex items-center justify-center mb-3">
+            <svg class="icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+          </div>
+          <h3 class="font-serif font-600 text-base mb-1" data-i18n="fb3.title">Une capture</h3>
+          <p class="text-xs text-muted leading-relaxed" data-i18n="fb3.desc">Si possible, joignez une capture d'écran — ça aide beaucoup !</p>
+        </div>
       </div>
     </div>
   </section>
 
+  </main>
+
   <!-- ── Footer ──────────────────────────────────────────── -->
-  <footer class="border-t border-beige bg-cream">
-    <div class="max-w-5xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+  <footer class="border-t border-line relative" style="z-index:2">
+    <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-2.5">
-        <img src="./logo.svg" alt="Logo Vestia" class="w-7 h-7 rounded-lg" />
+        <img src="./logo.svg" alt="Logo Vestia" class="w-7 h-7 rounded-lg ring-1 ring-white/10" />
         <span class="font-serif font-600">Vestia</span>
         <span class="text-xs text-muted" data-i18n="footer.beta">· Programme beta</span>
       </div>
@@ -410,12 +535,13 @@
       'nav.reportBug': 'Report a bug',
 
       'hero.badge': 'Beta program',
-      'hero.title': 'Your personal stylist,<br />always with you.',
+      'hero.title': 'Your personal stylist, <span class="grad-text italic">always</span> with you.',
       'hero.subtitle': 'Vestia manages your wardrobe and puts together tailor-made outfits with AI — suited to the occasion, the weather and your style.',
       'hero.cta1': 'Discover the app',
       'hero.cta2': 'Share feedback',
       'hero.note': 'Thanks for testing Vestia 🙏 Your feedback shapes the app.',
 
+      'features.kicker': 'The app at a glance',
       'features.title': 'What Vestia does',
       'feature1.title': 'Smart add',
       'feature1.desc': 'Photograph a garment: the AI recognizes its category and colors, and automatically cuts it out on a white background.',
@@ -429,7 +555,10 @@
       'feature5.desc': 'See each outfit as a flat-lay and worn by a model matching your profile.',
       'feature6.title': 'Organized wardrobe',
       'feature6.desc': 'Find all your pieces, filter by type and season, and track your collection stats.',
+      'bento.title': 'Ready to try?',
+      'bento.desc': 'Install Vestia in ~5 minutes via Expo Go and put together your first outfit.',
 
+      'install.kicker': '5 minutes, just once',
       'install.title': 'Install Vestia',
       'install.intro': 'Vestia is tested through <strong class="text-ink font-600">Expo Go</strong>, a free app. Count ~5 minutes, once. Follow the steps:',
       'step1.title': 'Install the Expo Go app',
@@ -444,10 +573,12 @@
       'step5.desc': 'In Expo Go, log in (<strong class="text-ink">“Log in”</strong> top right) and choose the <strong class="text-ink">jhqs</strong> organization. The <strong class="text-ink">Vestia POC</strong> project appears on the home screen — tap it to open the app.',
       'install.note': '<strong class="font-600">When the app opens</strong>, the login screen isn\'t active yet: you can enter <strong class="font-600">any email and password</strong> to get in. Enjoy testing!',
 
+      'releases.kicker': 'Changelog',
       'releases.title': 'Release notes',
       'releases.subtitle': 'The history of the latest updates shipped in beta.',
       'releases.latest': 'Latest version',
 
+      'feedback.kicker': 'Your voice matters',
       'feedback.title': 'A bug? An idea?',
       'feedback.subtitle': 'Your feedback is invaluable. Report a bug, suggest an improvement or simply share how you feel — it all helps Vestia grow.',
       'feedback.cta': 'Open the feedback form',
@@ -469,7 +600,6 @@
     };
 
     const nodes = document.querySelectorAll('[data-i18n]');
-    // Capture le français d'origine pour pouvoir revenir en arrière fidèlement.
     nodes.forEach((el) => { el.dataset.fr = el.innerHTML; });
 
     const langBtn = document.getElementById('lang-toggle');
@@ -498,10 +628,16 @@
       applyLang(document.documentElement.lang === 'fr' ? 'en' : 'fr');
     });
 
-    // Animation d'apparition au scroll
+    // Apparition au scroll (staggerée)
     const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('show'); });
-    }, { threshold: 0.15 });
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          e.target.style.transitionDelay = Math.min(i * 60, 240) + 'ms';
+          e.target.classList.add('show');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
     document.querySelectorAll('.fade-in').forEach((el) => io.observe(el));
   </script>
 </body>
