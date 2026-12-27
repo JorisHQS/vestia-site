@@ -10,7 +10,7 @@ Site vitrine statique pour les beta testeurs de l'application **Vestia** (stylis
 
 Hébergé via **GitHub Pages** → https://jorishqs.github.io/vestia-site/
 
-Site mono-fichier : `index.html` (HTML + Tailwind CDN, aucun build).
+Site mono-fichier : `index.html` (HTML + CSS dans la page, aucun build). Couleurs et polices reprises de l'app.
 
 ## Voir le site en local
 
@@ -28,5 +28,10 @@ soucis liés au chargement de fichiers en `file://`.
 
 ## Mettre à jour les releases
 
-Dans `index.html`, section `<!-- RELEASE TEMPLATE -->`, copiez un bloc `<li>`
-et modifiez le numéro de version, la date et le contenu.
+Dans `index.html`, sous le commentaire `NOUVELLE VERSION`, copiez le premier bloc
+`<details class="release" open>`, modifiez titre, numéro, date et puces, retirez `open`
+de l'ancien premier bloc et supprimez le plus ancien (5 versions au total).
+
+## Traduction
+
+Le français est dans la page, l'anglais dans l'attribut `data-en` du même élément.
